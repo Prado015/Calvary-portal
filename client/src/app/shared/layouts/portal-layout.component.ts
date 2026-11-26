@@ -4,11 +4,17 @@ import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } fr
 import { AuthService } from '../../core/services/auth.service';
 import { DepartmentStore } from '../../core/services/department-store.service';
 import { IconComponent } from '../components/icon/icon.component';
+import { UsheringShellComponent } from './ushering-shell.component';
 
-export const PORTAL_NAV = [
+export const PORTAL_NAV: { key: string; label: string; icon: string; path: string; ushering?: boolean; notInUshering?: boolean }[] = [
   { key: 'dashboard',  label: 'Dashboard',        icon: 'layout-dashboard', path: '' },
+  // Only in the ushering team's portal (Departments -> Portal type = Ushering team)
+  { key: 'usher_visitors', label: 'Visitors',     icon: 'user-plus',        path: 'usher-visitors', ushering: true },
+  { key: 'usher_counter',  label: 'Counter',      icon: 'calculator',       path: 'usher-counter',  ushering: true },
+  { key: 'usher_roster',   label: 'Ushers',       icon: 'users',            path: 'usher-roster',   ushering: true },
+  { key: 'usher_baptism',  label: 'Baptism',      icon: 'droplet',          path: 'usher-baptism',  ushering: true },
   { key: 'members',    label: 'Members',          icon: 'users',            path: 'members' },
-  { key: 'visitors',   label: 'Visitors',         icon: 'user-plus',        path: 'visitors' },
+  { key: 'visitors',   label: 'Visitors',         icon: 'user-plus',        path: 'visitors', notInUshering: true },
   { key: 'cellgroups', label: 'Cellgroups',       icon: 'users-round',      path: 'cellgroups' },
   { key: 'attendance', label: 'Attendance',       icon: 'clipboard-check',  path: 'attendance' },
   { key: 'followup',   label: 'Follow-up Center', icon: 'heart-handshake',  path: 'followup' },
@@ -16,15 +22,22 @@ export const PORTAL_NAV = [
   { key: 'settings',   label: 'Settings',         icon: 'settings',         path: 'settings' }
 ];
 
-// The one layout every ministry portal (Youth, LM, AMM, ...) renders inside.
-// Only :slug and the data change between portals — the chrome is identical.
+// The one layout every portal renders inside. Ministry portals (Youth, LM, AMM, ...) get the standard chrome;
+// the ushering team's portal gets the original ushering-system look (UsheringShellComponent).
 @Component({
   selector: 'app-portal-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, UsheringShellComponent],
   providers: [DepartmentStore],
   template: `
-    <div class="min-h-screen bg-navy text-brand-text flex">
+    <div *ngIf="store.loading()" class="min-h-screen bg-navy text-brand-muted flex items-center justify-center text-sm">Loading portal…</div>
+
+    <app-ushering-shell *ngIf="!store.loading() && isUshering"
+        [slug]="slug" [name]="store.department()?.name || ''" [main]="usheringMain" [management]="usheringManagement">
+      <router-outlet></router-outlet>
+    </app-ushering-shell>
+
+    <div *ngIf="!store.loading() && !isUshering" class="min-h-screen bg-navy text-brand-text flex">
       <aside [class]="'bg-navy-card border-r border-brand-border flex flex-col transition-all ' + (collapsed ? 'w-16' : 'w-60')">
         <div class="h-16 flex items-center gap-3 px-4 border-b border-brand-border">
           <div class="w-8 h-8 rounded bg-gold-btn flex items-center justify-center text-navy font-bold text-xs">CT</div>
@@ -67,7 +80,18 @@ export const PORTAL_NAV = [
   `
 })
 export class PortalLayoutComponent implements OnInit {
-  nav = PORTAL_NAV;
+  get isUshering(): boolean { return this.store.department()?.portalType === 'ushering'; }
+
+  // Built ONCE, not in getters. A new array of new objects on every change-detection pass makes the
+  // side-menu links get destroyed and recreated endlessly, which freezes the page.
+  // Ministry portals: everything except the ushering-only pages.
+  readonly nav = PORTAL_NAV.filter((i) => !i.ushering);
+  // Ushering portal: the ushering pages first (Main), everything else under Management.
+  readonly usheringMain = PORTAL_NAV
+    .filter((i) => i.key === 'dashboard' || i.ushering)
+    .map((i) => ({ ...i, label: i.key === 'dashboard' ? 'Overview' : i.label }));
+  readonly usheringManagement = PORTAL_NAV.filter((i) => i.key !== 'dashboard' && !i.ushering && !i.notInUshering);
+
   collapsed = false;
   slug = '';
 

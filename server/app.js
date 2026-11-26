@@ -40,6 +40,7 @@ app.use('/api/attendance',        require('./routes/attendanceCounter'));
 app.use('/api/dashboard',         require('./routes/dashboard'));
 app.use('/api/users',             require('./routes/users'));
 app.use('/api/reports',           require('./routes/reports'));
+app.use('/api/usher-attendance',  require('./routes/usherAttendance'));
 
 app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok' }));
 

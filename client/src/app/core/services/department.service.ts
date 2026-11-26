@@ -4,9 +4,10 @@ import { Observable, map } from 'rxjs';
 
 export interface DepartmentRecord {
   _id: string; name: string; slug: string; description?: string; active?: boolean;
+  portalType?: 'ministry' | 'ushering';
   memberCount?: number; cellgroupCount?: number; userCount?: number;
 }
-export interface DepartmentPayload { name: string; slug?: string; description?: string; active?: boolean; }
+export interface DepartmentPayload { name: string; slug?: string; description?: string; active?: boolean; portalType?: 'ministry' | 'ushering'; }
 
 @Injectable({ providedIn: 'root' })
 export class DepartmentService {

@@ -64,6 +64,10 @@ function parse(body, existing) {
   }
   if (body.description !== undefined) v.description = String(body.description).slice(0, 300);
   if (body.active !== undefined) v.active = Boolean(body.active);
+  if (body.portalType !== undefined) {
+    if (!['ministry', 'ushering'].includes(body.portalType)) return { error: 'Portal type must be ministry or ushering' };
+    v.portalType = body.portalType;
+  }
   return { value: v };
 }
 

@@ -48,6 +48,12 @@ const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'
         <p *ngIf="!editing" class="mb-3"></p>
         <label class="lbl">Description (optional)</label>
         <input [(ngModel)]="form.description" name="description" maxlength="300" class="inp mb-3" />
+        <label class="lbl">Portal type</label>
+        <select [(ngModel)]="form.portalType" name="portalType" class="inp mb-1">
+          <option value="ministry">Regular ministry</option>
+          <option value="ushering">Ushering team</option>
+        </select>
+        <p class="text-xs text-brand-muted mb-3">The ushering team's portal also gets Visitors for the whole church, the Counter, Ushers and Baptism.</p>
         <label class="flex items-center gap-2 text-sm text-brand-muted mb-4 cursor-pointer">
           <input type="checkbox" [(ngModel)]="form.active" name="active" class="accent-gold" /> Active (shown at login and in attendance)
         </label>
@@ -74,7 +80,7 @@ export class DepartmentsAdminComponent implements OnInit {
   rows: DepartmentRecord[] = [];
   loading = true; message = '';
   formOpen = false; editing: DepartmentRecord | null = null; saving = false; error = '';
-  form = { name: '', slug: '', description: '', active: true };
+  form: { name: string; slug: string; description: string; active: boolean; portalType: 'ministry' | 'ushering' } = { name: '', slug: '', description: '', active: true, portalType: 'ministry' };
   slugTouched = false;
   delTarget: DepartmentRecord | null = null;
 
@@ -98,8 +104,8 @@ export class DepartmentsAdminComponent implements OnInit {
   openForm(d: DepartmentRecord | null): void {
     this.editing = d; this.error = ''; this.message = '';
     this.slugTouched = !!d;
-    this.form = d ? { name: d.name, slug: d.slug, description: d.description || '', active: d.active !== false }
-                  : { name: '', slug: '', description: '', active: true };
+    this.form = d ? { name: d.name, slug: d.slug, description: d.description || '', active: d.active !== false, portalType: d.portalType || 'ministry' }
+                  : { name: '', slug: '', description: '', active: true, portalType: 'ministry' };
     this.formOpen = true;
   }
   onName(): void { if (!this.slugTouched) this.form.slug = slugify(this.form.name); }

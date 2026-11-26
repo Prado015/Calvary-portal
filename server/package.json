@@ -9,7 +9,8 @@
     "seed": "node seeders/seed.js",
     "seed:demo": "node seeders/seed-demo.js",
     "seed:cellgroup-demo": "node seeders/seed-cellgroup-demo.js",
-    "import:masterlist": "node seeders/import-masterlist.js"
+    "import:masterlist": "node seeders/import-masterlist.js",
+    "migrate:ushering": "node seeders/migrate-old-ushering.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

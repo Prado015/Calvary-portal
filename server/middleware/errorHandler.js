@@ -7,5 +7,6 @@ module.exports = function errorHandler(err, req, res, next) {
   else if (err.name === 'CastError') { status = 400; message = 'Invalid id or value'; }
   else if (err.code === 11000) { status = 409; message = 'Duplicate value — that record already exists'; }
 
-  res.status(status).json({ success: false, message: status === 500 ? 'Server error' : message });
-};
+   // Real message in development; generic text only when NODE_ENV=production (your live server).
+  res.status(status).json({ success: false, message: status === 500 && process.env.NODE_ENV === 'production' ? 'Server error' : message });
+}

@@ -7,7 +7,7 @@ import { IconComponent } from '../components/icon/icon.component';
 export const ADMIN_NAV: { key: string; label: string; icon: string; path: string; badge?: string; roles?: string[] }[] = [
   { key: 'overview',   label: 'Overview',           icon: 'layout-dashboard', path: '' },
   { key: 'checker',    label: 'Attendance Checker', icon: 'clipboard-check',  path: 'attendance-checker' },
-  { key: 'ushers',     label: 'Ushers',             icon: 'user-plus',        path: 'ushers' },
+   { key: 'ushering',   label: 'Ushering Portal',    icon: 'user-plus',        path: 'ushering' },
   { key: 'members',    label: 'Members',            icon: 'users',            path: 'members', badge: 'NEW' },
   { key: 'baptism',    label: 'Baptism',            icon: 'droplet',          path: 'baptism' },
   { key: 'departments', label: 'Departments',      icon: 'landmark',         path: 'departments', roles: ['super_admin'] },

@@ -7,6 +7,8 @@ const DepartmentSchema = new mongoose.Schema({
   slug:        { type: String, required: true, unique: true, trim: true, lowercase: true },
   description: { type: String, default: '' },
   leader:      { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  // 'ushering' = the ushering team's portal: church-wide visitor registration, counter, baptism, usher roster.
+  portalType:  { type: String, enum: ['ministry', 'ushering'], default: 'ministry' },
   active:      { type: Boolean, default: true }
 }, { timestamps: true });
 

@@ -1,42 +1,55 @@
-// Department scoping for ministry data. A user with a department (a portal
-// account) may only touch records belonging to that department. Users without
-// one (admin back office) are unscoped.
+// Data scoping. What a person can touch depends on their account:
+//   account has a cellgroup (leaders)  -> only that cellgroup
+//   account has a ministry (portal)    -> only that ministry
+//   neither (admin back office)        -> everything
+const Department = require('../models/Department');
+const idOf = (v) => (v && v._id ? String(v._id) : v ? String(v) : '');
+
 function canAccessDepartment(user, departmentId) {
   if (!user.department) return true;
-  return String(user.department) === String(departmentId);
+  return String(user.department) === idOf(departmentId);
 }
 
-// A member is reachable if it sits in the user's ministry. (member.department may be
-// an ObjectId or a populated document.) If the user is locked to a cellgroup
-// (user.cellgroup, once that field exists), the member must also be in it.
+function canAccessCellgroup(user, cellgroup) {
+  if (!canAccessDepartment(user, cellgroup && cellgroup.department)) return false;
+  if (user.cellgroup) return idOf(cellgroup) === String(user.cellgroup);
+  return true;
+}
+
+// `member` may have department / cellgroup as ids or populated documents.
 function canAccessMember(user, member) {
-  if (!user || !member) return false;
-  const id = (v) => String(v && v._id ? v._id : v);
-  if (user.department && (!member.department || id(member.department) !== id(user.department))) return false;
-  if (user.cellgroup && (!member.cellgroup || id(member.cellgroup) !== id(user.cellgroup))) return false;
+  if (!canAccessDepartment(user, member.department)) return false;
+  if (user.cellgroup) return idOf(member.cellgroup) === String(user.cellgroup);
   return true;
 }
 
-// A cellgroup is reachable if it is in the user's ministry and, for a locked user, it is their own.
-function canAccessCellgroup(user, cg) {
-  if (!user || !cg) return false;
-  const id = (v) => String(v && v._id ? v._id : v);
-  if (user.department && id(cg.department) !== id(user.department)) return false;
-  if (user.cellgroup && id(cg._id) !== id(user.cellgroup)) return false;
-  return true;
-}
-
-// Mongo filter fragment that limits Member / Visitor queries to what this user may see.
-// Merge it LAST so it overrides anything the browser put in the query string:
-//   Object.assign(filter, memberScope(req.user));
-//  - portal accounts (user.department)  -> their ministry only
-//  - leaders / assistant leaders (user.cellgroup) -> their cellgroup only
-//  - president / VP / secretary / treasurer have no cellgroup, so they see the whole ministry
+// Mongo filter fragment to merge into any Member query.
 function memberScope(user) {
   const f = {};
-  if (user && user.department) f.department = user.department;
-  if (user && user.cellgroup) f.cellgroup = user.cellgroup;
+  if (user.department) f.department = user.department;
+  if (user.cellgroup) f.cellgroup = user.cellgroup;
   return f;
 }
 
-module.exports = { canAccessDepartment, canAccessMember, canAccessCellgroup, memberScope };
+// Is this ministry the ushering team's portal? (cached briefly — it almost never changes)
+const typeCache = new Map();
+async function departmentType(departmentId) {
+  const key = idOf(departmentId);
+  const hit = typeCache.get(key);
+  if (hit && Date.now() - hit.at < 60000) return hit.type;
+  const d = await Department.findById(key, 'portalType').lean();
+  const type = d ? d.portalType || 'ministry' : null;
+  typeCache.set(key, { type, at: Date.now() });
+  return type;
+}
+
+// The ushering team = church-wide accounts (no ministry) and accounts that belong to the ushering portal.
+async function isUsheringTeam(user) {
+  if (!user.department) return true;
+  return (await departmentType(user.department)) === 'ushering';
+}
+
+// Visitors are church-wide for the ushering team; every other ministry only ever sees its own visitors.
+const isChurchWide = isUsheringTeam;
+
+module.exports = { canAccessDepartment, canAccessCellgroup, canAccessMember, memberScope, isUsheringTeam, isChurchWide };

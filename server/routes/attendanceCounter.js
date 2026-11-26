@@ -1,8 +1,9 @@
 const router = require('express').Router();
 const ctrl = require('../controllers/attendanceCounterController');
-const { protect } = require('../middleware/auth');
+const { protect, requireUshering } = require('../middleware/auth');
 
-router.get('/counter', protect, ctrl.getCounter);
-router.post('/counter/increment', protect, ctrl.incrementCounter);
+// The headcount clicker used at the door.
+router.get('/counter', protect, requireUshering('usher_counter', 'view'), ctrl.getCounter);
+router.post('/counter/increment', protect, requireUshering('usher_counter', 'mark'), ctrl.incrementCounter);
 
 module.exports = router;

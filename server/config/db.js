@@ -27,6 +27,6 @@ module.exports = async function connectDB() {
     } else if (/Server selection timed out|whitelist|IP/i.test(err.message)) {
       console.error('Hint: in Atlas, open Network Access and add your current IP address.');
     }
-    process.exit(1);
+    process.exit(1); 
   }
 };
