@@ -71,8 +71,7 @@ exports.createVisitor = async (req, res, next) => {
       if (!d || !d.active) return bad(res, 'Choose a valid ministry');
       department = d._id;
     }
-    if (!wide && req.user.cellgroup) data.cellgroup = req.user.cellgroup; // a cellgroup leader registers into their own group
-    const cgProblem = await checkCellgroup(department, data.cellgroup);
+    if(!wide && req.user.cellgroup) data.cellgroup = req.user.cellgroup; // a cellgroup leader registers into their own group
     if (cgProblem) return bad(res, cgProblem);
 
     const today = new Date().toISOString().split('T')[0];
@@ -99,7 +98,7 @@ exports.updateVisitor = async (req, res, next) => {
     if (!visitor) return bad(res, 'Visitor not found', 404);
     const data = pick(req.body);
     if (data.name !== undefined && !String(data.name).trim()) return bad(res, 'Name is required');
-    // Only the ministry head (or the ushering team) assigns a visitor to a cellgroup or a leader;
+       // Only the ministry head (or the ushering team) assigns a visitor to a cellgroup or a leader;
     // a cellgroup leader works with the visitors already given to their group.
     if (req.user.cellgroup && (data.cellgroup !== undefined || data.followUpWorker !== undefined) && !(await isChurchWide(req.user))) {
       return bad(res, 'Only the ministry head can assign visitors to a cellgroup or leader', 403);
