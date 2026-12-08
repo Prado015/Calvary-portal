@@ -19,10 +19,14 @@ exports.getStats = async (req, res, next) => {
 };
 
 // GET /api/dashboard/activity?module=&limit=
+// The activity log records what every user did, so only system administrators may read it.
 exports.getRecentActivity = async (req, res, next) => {
   try {
+    if (!['super_admin', 'head_usher'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Only system administrators can view the activity log.' });
+    }
     const { module } = req.query;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = Math.min(parseInt(req.query.limit) || 10, 100);
     const filter = {};
     if (module) filter.module = module;
     const activity = await ActivityLog.find(filter).sort({ createdAt: -1 }).limit(limit);

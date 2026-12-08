@@ -26,6 +26,7 @@ app.use('/api/auth',              require('./routes/auth'));
 app.use('/api/departments',       require('./routes/departments'));
 app.use('/api/cellgroups',        require('./routes/cellgroups'));
 app.use('/api/cellgroup-reports', require('./routes/cellgroupReports'));
+app.use('/api/daily-word',        require('./routes/dailyWord'));
 app.use('/api/members',           require('./routes/members'));
 app.use('/api/followup',          require('./routes/followup'));
 app.use('/api/notify',            require('./routes/notify'));

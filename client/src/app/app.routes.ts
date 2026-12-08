@@ -21,7 +21,20 @@ export const routes: Routes = [
       { path: 'usher-roster', loadComponent: () => import('./features/ushering/ushers-list.component').then(m => m.UshersListComponent) },
       { path: 'usher-baptism', loadComponent: () => import('./features/baptism/baptism-list.component').then(m => m.BaptismListComponent) },
       { path: 'cellgroups', loadComponent: () => import('./features/cellgroups/cellgroups-list.component').then(m => m.CellgroupsListComponent) },
-      { path: 'cellgroups/:id', loadComponent: () => import('./features/cellgroups/cellgroup-report.component').then(m => m.CellgroupReportComponent) },
+      // One workspace for every cellgroup of every ministry: shared header + tabs, tab content as child routes.
+      {
+        path: 'cellgroups/:id',
+        loadComponent: () => import('./features/cellgroups/cellgroup-shell.component').then(m => m.CellgroupShellComponent),
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/cellgroups/tabs/overview-tab.component').then(m => m.OverviewTabComponent) },
+          { path: 'members', loadComponent: () => import('./features/cellgroups/tabs/members-tab.component').then(m => m.MembersTabComponent) },
+          { path: 'attendance', loadComponent: () => import('./features/cellgroups/tabs/attendance-tab.component').then(m => m.AttendanceTabComponent) },
+          { path: 'activities', loadComponent: () => import('./features/cellgroups/tabs/activities-tab.component').then(m => m.ActivitiesTabComponent) },
+          { path: 'mtm-fund', loadComponent: () => import('./features/cellgroups/tabs/mtm-fund-tab.component').then(m => m.MtmFundTabComponent) },
+          { path: 'reports', loadComponent: () => import('./features/cellgroups/tabs/reports-tab.component').then(m => m.ReportsTabComponent) },
+          { path: '**', redirectTo: '' }
+        ]
+      },
       { path: 'attendance', loadComponent: () => import('./features/attendance-checker/attendance-checker.component').then(m => m.AttendanceCheckerComponent) },
       { path: 'followup', loadComponent: () => import('./features/followup/followup-center.component').then(m => m.FollowupCenterComponent) },
       { path: 'reports', loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent) },

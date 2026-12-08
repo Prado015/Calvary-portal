@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16294d"/><stop offset=".5" stop-color="#5b6fa3"/><stop offset=".78" stop-color="#e9b99a"/><stop offset="1" stop-color="#f3d9b1"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa9c9" stop-opacity=".9"/><stop offset="1" stop-color="#101d3a"/></linearGradient>
+</defs>
+<rect width="1600" height="500" fill="url(#sky)"/>
+<ellipse cx="400" cy="300" rx="320" ry="26" fill="#fbe9c8" opacity=".35"/>
+<ellipse cx="1150" cy="285" rx="380" ry="20" fill="#fbe9c8" opacity=".3"/>
+<path d="M0 330 L180 285 L330 322 L520 262 L720 330 L900 292 L1100 335 L1300 275 L1600 335 L1600 500 L0 500Z" fill="#3a4a78" opacity=".8"/>
+<path d="M0 360 L220 330 L420 362 L650 322 L900 366 L1150 336 L1380 368 L1600 342 L1600 500 L0 500Z" fill="#22305a"/>
+<rect y="370" width="1600" height="130" fill="url(#water)"/>
+<path d="M200 400 H520 M650 420 H980 M1100 405 H1420 M400 445 H760" stroke="#f3d9b1" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+</svg>

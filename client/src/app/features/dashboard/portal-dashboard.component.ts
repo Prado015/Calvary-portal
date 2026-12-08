@@ -10,6 +10,8 @@ import { CellgroupService } from '../../core/services/cellgroup.service';
 import { VisitorService } from '../../core/services/visitor.service';
 import { ServiceService } from '../../core/services/service.service';
 import { ActivityService } from '../../core/services/activity.service';
+import { PermissionsService } from '../../core/services/permissions.service';
+import { describeActivity } from '../../core/utils/activity-text';
 import { MemberAttendanceService, AttendanceOverviewPoint, CellgroupBreakdownRow } from '../../core/services/member-attendance.service';
 import { StatisticCardComponent } from '../../shared/components/cards/statistic-card.component';
 import { ChartCardComponent } from '../../shared/components/charts/chart-card.component';
@@ -83,12 +85,12 @@ const todayStr = () => new Date().toISOString().split('T')[0];
         </app-chart-card>
       </div>
 
-      <app-chart-card title="Recent Activity">
+          <app-chart-card *ngIf="isSystemAdmin" title="Recent Activity">
         <p *ngIf="!activity.length" class="text-brand-muted text-sm">Nothing yet today.</p>
         <div *ngFor="let a of activity" class="flex items-center justify-between text-sm border-b border-brand-border last:border-0 py-2">
           <span>
             <span class="font-medium">{{ a.userName }}</span>
-            <span class="text-brand-muted"> {{ a.action }}d {{ a.module }}</span>
+            <span class="text-brand-muted"> {{ describe(a) }}</span>
             <span *ngIf="a.details" class="text-brand-muted"> — {{ a.details }}</span>
           </span>
           <span class="text-xs text-brand-muted whitespace-nowrap ml-3">{{ a.createdAt | date: 'shortTime' }}</span>
@@ -107,7 +109,8 @@ export class PortalDashboardComponent implements OnInit {
   private serviceApi = inject(ServiceService);
   private activityApi = inject(ActivityService);
   private attendanceApi = inject(MemberAttendanceService);
-
+  isSystemAdmin = inject(PermissionsService).isSystemAdmin(this.auth.user());
+  describe = describeActivity;
   today = new Date();
   loading = true;
   stats: MemberStats | null = null;
@@ -164,7 +167,7 @@ export class PortalDashboardComponent implements OnInit {
         stats: this.members.stats({ department: departmentId }).pipe(catchError(() => of(null))),
         cellgroups: this.cellgroups.list({ department: departmentId }).pipe(catchError(() => of([]))),
         visitors: this.visitorApi.list({ department: departmentId, date }).pipe(catchError(() => of([]))),
-        activity: this.activityApi.recent({ limit: '6' }).pipe(catchError(() => of([]))),
+        activity: this.isSystemAdmin ? this.activityApi.recent({ limit: '8' }).pipe(catchError(() => of([]))) : of([]),
         overview: this.attendanceApi.overview({ department: departmentId }).pipe(catchError(() => of([]))),
         breakdown: svc
           ? this.attendanceApi.byCellgroup({ department: departmentId, service: svc._id, date }).pipe(catchError(() => of([])))

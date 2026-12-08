@@ -6,13 +6,15 @@ import { DepartmentStore } from '../../core/services/department-store.service';
 import { PageHeaderComponent } from '../../shared/components/common/page-header.component';
 import { ChartCardComponent } from '../../shared/components/charts/chart-card.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
+import { PermissionsService } from '../../core/services/permissions.service';
+import { DailyWordManagementComponent } from './daily-word-management.component';
 
 // Account settings for everyone (profile + change password); inside a portal it
 // also shows the department the account belongs to.
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, ChartCardComponent, ButtonComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, ChartCardComponent, ButtonComponent, DailyWordManagementComponent],
   template: `
     <app-page-header title="Settings" subtitle="Your account"></app-page-header>
     <div class="grid lg:grid-cols-2 gap-4">
@@ -36,10 +38,14 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
         </form>
       </app-chart-card>
     </div>
+
+    <!-- System administrators only (the API enforces the same rule) -->
+    <div *ngIf="isSystemAdmin" class="mt-4"><app-daily-word-management></app-daily-word-management></div>
   `
 })
 export class SettingsComponent {
   auth = inject(AuthService);
+  isSystemAdmin = inject(PermissionsService).isSystemAdmin(this.auth.user());
   store = inject(DepartmentStore, { optional: true });
   current = ''; next = ''; confirm = '';
   error = ''; success = ''; saving = false;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { IconComponent } from '../components/icon/icon.component';
+import { DailyVerseCardComponent } from '../components/daily-verse/daily-verse-card.component';
 
 export interface ShellNavItem { label: string; icon: string; path: string; }
 
@@ -12,7 +13,7 @@ export interface ShellNavItem { label: string; icon: string; path: string; }
 @Component({
   selector: 'app-ushering-shell',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, IconComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, IconComponent, DailyVerseCardComponent],
   styles: [`
     :host { display: flex; flex-direction: column; height: 100vh; background: #0a1628; color: #d8e4f0; font-family: 'Segoe UI', Inter, sans-serif; }
     .topbar { height: 52px; flex-shrink: 0; background: rgba(10,22,40,.96); border-bottom: 1px solid rgba(255,214,0,.18); display: flex; align-items: center; padding: 0 20px; gap: 12px; position: sticky; top: 0; z-index: 200; backdrop-filter: blur(12px); }
@@ -36,6 +37,7 @@ export interface ShellNavItem { label: string; icon: string; path: string; }
     .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 7px; border-left: 3px solid transparent; color: #5a7a9e; font-size: 13px; font-weight: 500; text-decoration: none; transition: .15s; }
     .nav-link:hover { background: #172847; color: #d8e4f0; }
     .nav-link.active { background: rgba(255,214,0,.12); color: #FFD600; border-left-color: #FFD600; }
+    .dw-slot { margin-top: auto; padding: 14px 2px 4px; }
     .main { flex: 1; min-width: 0; overflow-y: auto; padding: 20px; }
     .backdrop { display: none; }
     @media (max-width: 860px) {
@@ -76,6 +78,8 @@ export interface ShellNavItem { label: string; icon: string; path: string; }
            (click)="open = false">
           <app-icon [name]="i.icon" [size]="16"></app-icon>{{ i.label }}
         </a>
+        <!-- Daily Word: shared card in the otherwise empty lower part of the sidebar -->
+        <div class="dw-slot"><app-daily-verse-card></app-daily-verse-card></div>
       </nav>
       <main class="main"><ng-content></ng-content></main>
     </div>

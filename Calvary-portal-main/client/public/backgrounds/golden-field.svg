@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a63"/><stop offset=".5" stop-color="#6e93b8"/><stop offset=".78" stop-color="#f2cf8a"/><stop offset="1" stop-color="#f6e2a6"/></linearGradient>
+<linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a34"/><stop offset="1" stop-color="#5a3f12"/></linearGradient>
+</defs>
+<rect width="1600" height="500" fill="url(#sky)"/>
+<ellipse cx="1000" cy="300" rx="420" ry="40" fill="#fff4cf" opacity=".35"/>
+<path d="M0 320 C200 290 400 330 650 306 S1100 290 1350 316 S1550 300 1600 310 L1600 500 L0 500Z" fill="#7d6a3a" opacity=".7"/>
+<path d="M0 350 C260 330 520 366 800 344 S1300 330 1600 352 L1600 500 L0 500Z" fill="url(#field)"/>
+<g stroke="#f1d27a" stroke-width="2" opacity=".35" stroke-linecap="round">
+<path d="M100 470 L120 420M240 480 L262 424M400 468 L418 416M560 484 L584 430M730 470 L748 418M900 482 L924 426M1080 468 L1098 414M1240 484 L1264 428M1420 470 L1440 418M1540 482 L1560 430"/></g>
+</svg>

@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { IconComponent } from '../components/icon/icon.component';
+import { DailyVerseCardComponent } from '../components/daily-verse/daily-verse-card.component';
 import { PwaService } from '../../core/services/pwa.service';
 
 export interface ShellNavItem {
@@ -23,7 +24,7 @@ export interface ShellNavItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, IconComponent, DailyVerseCardComponent],
   template: `
     <div class="min-h-[100dvh] bg-navy text-brand-text md:flex">
 
@@ -41,6 +42,8 @@ export interface ShellNavItem {
         <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1" aria-label="Main navigation">
           <ng-container *ngTemplateOutlet="navLinks; context: { rail: true }"></ng-container>
         </nav>
+        <!-- Daily Word needs room: only on the full desktop sidebar, never on the icon rail -->
+        <div *ngIf="!collapsed" class="hidden lg:block shrink-0 p-3 border-t border-brand-border"><app-daily-verse-card></app-daily-verse-card></div>
       </aside>
 
       <!-- ═════════ Content column ═════════ -->
@@ -131,6 +134,7 @@ export interface ShellNavItem {
           </nav>
 
           <div class="shrink-0 p-3 border-t border-brand-border pb-[calc(0.75rem+env(safe-area-inset-bottom))] space-y-2">
+            <app-daily-verse-card *ngIf="drawerOpen" [startCollapsedWhenShort]="true"></app-daily-verse-card>
             <ng-container *ngIf="pwa.canInstall">
               <button type="button" (click)="installApp()"
                       class="w-full flex items-center justify-center gap-2 h-12 rounded-brand bg-gold/15 border border-gold/40 text-sm font-medium text-gold-light active:scale-[0.98] transition-transform">

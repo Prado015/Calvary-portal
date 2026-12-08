@@ -5,7 +5,7 @@ import { PageHeaderComponent } from '../../shared/components/common/page-header.
 import { StatisticCardComponent } from '../../shared/components/cards/statistic-card.component';
 import { ChartCardComponent } from '../../shared/components/charts/chart-card.component';
 import { ActivityService } from '../../core/services/activity.service';
-
+import { describeActivity } from '../../core/utils/activity-text';
 @Component({
   selector: 'app-admin-overview',
   standalone: true,
@@ -21,7 +21,7 @@ import { ActivityService } from '../../core/services/activity.service';
     <app-chart-card title="Recent Activity">
       <p *ngIf="!activity.length" class="text-brand-muted text-sm">Nothing yet.</p>
       <div *ngFor="let a of activity" class="flex items-center justify-between text-sm border-b border-brand-border last:border-0 py-2">
-        <span><span class="font-medium">{{ a.userName }}</span> <span class="text-brand-muted">{{ a.action }}d {{ a.module }}</span></span>
+        <span><span class="font-medium">{{ a.userName }}</span> <span class="text-brand-muted">{{ describe(a) }}.</span></span>
         <span class="text-xs text-brand-muted">{{ a.createdAt | date: 'short' }}</span>
       </div>
     </app-chart-card>
@@ -32,6 +32,7 @@ export class AdminOverviewComponent implements OnInit {
   private activityApi = inject(ActivityService);
   stats: any = null;
   activity: any[] = [];
+  describe = describeActivity;
 
   ngOnInit(): void {
     this.http.get<{ data: any }>('/api/dashboard/stats').subscribe((r) => (this.stats = r.data));

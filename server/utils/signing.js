@@ -25,4 +25,9 @@ const photoSignature = (memberId) => sign('photo', memberId, 16);
 const verifyPhotoSignature = (memberId, sig) => safeEqual(sig || '', photoSignature(memberId));
 const photoUrl = (memberId, version) => `/api/members/${memberId}/photo?v=${version}&s=${photoSignature(memberId)}`;
 
-module.exports = { memberQrToken, verifyMemberQrToken, photoSignature, verifyPhotoSignature, photoUrl };
+// Cellgroup header backgrounds / logos: same idea as member photos — the signature in the link is the key, so CSS backgrounds work without a login header.
+const cellgroupImageSignature = (cellgroupId, kind) => sign('cgimg', `${cellgroupId}:${kind}`, 16);
+const verifyCellgroupImageSignature = (cellgroupId, kind, sig) => safeEqual(sig || '', cellgroupImageSignature(cellgroupId, kind));
+const cellgroupImageUrl = (cellgroupId, kind, version) => `/api/cellgroups/${cellgroupId}/image/${kind}?v=${version}&s=${cellgroupImageSignature(cellgroupId, kind)}`;
+
+module.exports = { cellgroupImageSignature, verifyCellgroupImageSignature, cellgroupImageUrl, memberQrToken, verifyMemberQrToken, photoSignature, verifyPhotoSignature, photoUrl };
