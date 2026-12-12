@@ -13,6 +13,9 @@ export class DepartmentStore {
 
   constructor(private api: DepartmentService) {}
 
+  /** After saving appearance/branding: swap in the updated record so the portal restyles immediately. */
+  replace(d: DepartmentRecord): void { this.department.set(d); }
+
   load(slug: string): void {
     if (this.loadedSlug === slug) return;
     this.loadedSlug = slug;

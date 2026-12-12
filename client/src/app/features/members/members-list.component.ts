@@ -1,6 +1,7 @@
 import { Component, OnInit, Injector, effect, inject, runInInjectionContext } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PermissionsService } from '../../core/services/permissions.service';
 import { DepartmentStore } from '../../core/services/department-store.service';
@@ -13,7 +14,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { MemberFormComponent } from '../../shared/components/modals/member-form.component';
 import { ConfirmationModalComponent } from '../../shared/components/modals/confirmation-modal.component';
-import { statusLabel } from '../../core/utils/member-status';
+import { MEMBER_STATUSES, statusLabel } from '../../core/utils/member-status';
 
 // Used inside a portal (/portal/:slug/members, scoped via DepartmentStore) and
 // inside admin (/admin/members, no store provided -> unscoped, all departments).
@@ -36,6 +37,11 @@ import { statusLabel } from '../../core/utils/member-status';
               class="bg-navy-input border border-brand-border rounded-brand text-sm px-4 text-brand-text">
         <option value="">All Cellgroups</option>
         <option *ngFor="let cg of cellgroups" [value]="cg._id">{{ cg.name }}</option>
+      </select>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="page = 1; load()" aria-label="Filter by status"
+              class="bg-navy-input border border-brand-border rounded-brand text-sm px-4 text-brand-text">
+        <option value="">All statuses</option>
+        <option *ngFor="let st of statuses" [value]="st.value">{{ st.label }}</option>
       </select>
     </div>
 
@@ -68,6 +74,7 @@ import { statusLabel } from '../../core/utils/member-status';
 export class MembersListComponent implements OnInit {
   private store = inject(DepartmentStore, { optional: true });
   private injector = inject(Injector);
+  private route = inject(ActivatedRoute);
   private auth = inject(AuthService);
   private permissions = inject(PermissionsService);
   private memberApi = inject(MemberService);
@@ -83,6 +90,8 @@ export class MembersListComponent implements OnInit {
   cellgroups: CellgroupRecord[] = [];
   search = '';
   cellgroupFilter = '';
+  statusFilter = '';
+  statuses = MEMBER_STATUSES;
   loading = true;
   page = 1; pages = 1; total = 0;
   formOpen = false;
@@ -102,6 +111,10 @@ export class MembersListComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    // Dashboard cards and global search open this page pre-filtered (?status=active, ?search=maria).
+    const q = this.route.snapshot.queryParamMap;
+    const st = q.get('status'); if (st && MEMBER_STATUSES.some((x) => x.value === st)) this.statusFilter = st;
+    const se = q.get('search'); if (se) this.search = se.slice(0, 80);
     if (!this.store) {
       this.deptApi.list().subscribe((d) => (this.departments = d));
       this.loadCellgroups();
@@ -133,6 +146,7 @@ export class MembersListComponent implements OnInit {
     const params: Record<string, string> = { page: String(this.page), limit: '15' };
     if (this.department) params['department'] = this.department._id;
     if (this.cellgroupFilter) params['cellgroup'] = this.cellgroupFilter;
+    if (this.statusFilter) params['status'] = this.statusFilter;
     if (this.search) params['search'] = this.search;
     this.memberApi.list(params).subscribe({
       next: (res) => { this.members = res.data; this.pages = res.pages || 1; this.total = res.total; this.loading = false; },

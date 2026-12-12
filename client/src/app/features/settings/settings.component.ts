@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { DepartmentStore } from '../../core/services/department-store.service';
 import { PageHeaderComponent } from '../../shared/components/common/page-header.component';
@@ -14,9 +15,15 @@ import { DailyWordManagementComponent } from './daily-word-management.component'
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, ChartCardComponent, ButtonComponent, DailyWordManagementComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, ChartCardComponent, ButtonComponent, DailyWordManagementComponent],
   template: `
     <app-page-header title="Settings" subtitle="Your account"></app-page-header>
+    <!-- Only people allowed to restyle this department see the link (the server checks again when saving). -->
+    <a *ngIf="canBrand && store?.department()?.slug" [routerLink]="['/portal', store?.department()?.slug, 'settings', 'appearance']"
+       class="flex items-center justify-between gap-3 mb-4 rounded-xl border border-brand-border bg-navy-card px-5 min-h-[64px] hover:border-gold/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light">
+      <span><span class="block text-sm font-semibold text-white">Appearance &amp; Branding</span><span class="block text-xs text-brand-muted">Logo, colours, background and the dashboard banner for {{ store?.department()?.name }}</span></span>
+      <span class="text-gold-light text-sm" aria-hidden="true">Open →</span>
+    </a>
     <div class="grid lg:grid-cols-2 gap-4">
       <app-chart-card title="Profile">
         <dl class="space-y-2 text-sm">
@@ -45,8 +52,10 @@ import { DailyWordManagementComponent } from './daily-word-management.component'
 })
 export class SettingsComponent {
   auth = inject(AuthService);
-  isSystemAdmin = inject(PermissionsService).isSystemAdmin(this.auth.user());
+  private perms = inject(PermissionsService);
+  isSystemAdmin = this.perms.isSystemAdmin(this.auth.user());
   store = inject(DepartmentStore, { optional: true });
+  get canBrand(): boolean { return this.perms.canBrandDepartment(this.auth.user(), this.store?.department()?._id); }
   current = ''; next = ''; confirm = '';
   error = ''; success = ''; saving = false;
 

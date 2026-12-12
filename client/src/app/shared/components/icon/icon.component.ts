@@ -97,6 +97,12 @@ import { CommonModule } from '@angular/common';
         <ng-container *ngSwitchCase="'phone'"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></ng-container>
         <ng-container *ngSwitchCase="'mail'"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></ng-container>
         <ng-container *ngSwitchCase="'sliders'"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></ng-container>
+        <ng-container *ngSwitchCase="'log-out'"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></ng-container>
+        <ng-container *ngSwitchCase="'arrow-right'"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></ng-container>
+        <ng-container *ngSwitchCase="'palette'"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4a4.6 4.6 0 0 0 4.6-4.6C22 6 17.5 2 12 2Z"/></ng-container>
+        <ng-container *ngSwitchCase="'info'"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></ng-container>
+        <ng-container *ngSwitchCase="'trending-up'"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></ng-container>
+        <ng-container *ngSwitchCase="'undo'"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></ng-container>
         <ng-container *ngSwitchDefault><circle cx="12" cy="12" r="9"/></ng-container>
       </ng-container>
     </svg>

@@ -1,3 +1,4 @@
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { ADMIN_ROLES } from './core/services/permissions.service';
@@ -38,6 +39,8 @@ export const routes: Routes = [
       { path: 'attendance', loadComponent: () => import('./features/attendance-checker/attendance-checker.component').then(m => m.AttendanceCheckerComponent) },
       { path: 'followup', loadComponent: () => import('./features/followup/followup-center.component').then(m => m.FollowupCenterComponent) },
       { path: 'reports', loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent) },
+      // Settings → Appearance & Branding (listed first so it wins over the plain 'settings' path)
+      { path: 'settings/appearance', canDeactivate: [unsavedChangesGuard], loadComponent: () => import('./features/settings/appearance-settings.component').then(m => m.AppearanceSettingsComponent) },
       { path: 'settings', loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent) }
     ]
   },

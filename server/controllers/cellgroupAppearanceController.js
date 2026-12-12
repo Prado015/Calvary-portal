@@ -5,19 +5,12 @@ const { loadCellgroup } = require('./cellgroupReportController');
 const { PRESETS, NO_BACKGROUND, withDefaults } = require('../utils/cellgroupAppearance');
 const { cellgroupImageUrl, verifyCellgroupImageSignature } = require('../utils/signing');
 const { parseReference } = require('../utils/bible');
+const { sniffImage: sniff } = require('../utils/imageSniff');
 const { log } = require('../utils/logger');
 
 const bad = (res, message, status = 400) => res.status(status).json({ success: false, message });
 const KINDS = ['background', 'logo'];
 const MAX_BYTES = { background: 5 * 1024 * 1024, logo: 1024 * 1024 };
-
-// Checks the real file signature (JPG / PNG / WebP), not just the label the browser sent.
-function sniff(buffer) {
-  if (buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
-  if (buffer.length > 8 && buffer.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
-  if (buffer.length > 12 && buffer.slice(0, 4).toString() === 'RIFF' && buffer.slice(8, 12).toString() === 'WEBP') return 'image/webp';
-  return null;
-}
 
 // PUT /api/cellgroups/:id/appearance — text + display settings. Only fields that are sent change.
 exports.updateAppearance = async (req, res, next) => {

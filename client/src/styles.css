@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* Theme defaults = the original palette. A department portal overrides these on its own root element. */
+  :root {
+    --c-bg: 13 21 37; --c-surface: 19 33 58; --c-input: 13 26 46;
+    --c-accent: 201 146 42; --c-accent-light: 232 184 75; --c-primary: 37 99 235;
+    --c-text: 224 232 245; --c-muted: 107 127 153;
+    --accent-gradient: linear-gradient(135deg, #e8b84b 0%, #c9922a 100%);
+  }
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -105,3 +112,12 @@
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   main { max-width: none !important; padding: 0 !important; }
 }
+
+
+/* ───────────── Department portal skin ─────────────
+   Layers drawn behind the portal / dashboard / sidebar when an administrator picked a background. */
+.portal-bg-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.portal-bg-layer > .portal-bg-img { position: absolute; inset: 0; background-repeat: no-repeat; }
+.portal-bg-layer > .portal-bg-shade { position: absolute; inset: 0; background: rgb(var(--c-bg)); }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media print { .portal-bg-layer { display: none !important; } }

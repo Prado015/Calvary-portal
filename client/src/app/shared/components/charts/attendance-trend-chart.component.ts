@@ -14,25 +14,25 @@ export interface TrendPoint { label: string; value: number | null; detail?: stri
     <div class="relative">
       <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="w-full h-auto select-none" role="img" [attr.aria-label]="ariaLabel">
         <defs>
-          <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b84b" stop-opacity=".45"/><stop offset="1" stop-color="#e8b84b" stop-opacity=".02"/></linearGradient>
+          <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: rgb(var(--c-accent-light))" stop-opacity=".45"/><stop offset="1" style="stop-color: rgb(var(--c-accent-light))" stop-opacity=".02"/></linearGradient>
         </defs>
         <!-- grid + y axis -->
         <g *ngFor="let t of ticks()">
           <line [attr.x1]="L" [attr.x2]="W - R" [attr.y1]="y(t)" [attr.y2]="y(t)" stroke="rgba(255,255,255,.08)" />
-          <text [attr.x]="L - 8" [attr.y]="y(t) + 4" text-anchor="end" font-size="11" fill="#94a3b8">{{ t }}</text>
+          <text [attr.x]="L - 8" [attr.y]="y(t) + 4" text-anchor="end" font-size="12" fill="#94a3b8">{{ t }}{{ suffix }}</text>
         </g>
         <!-- area + line per unbroken run -->
         <ng-container *ngFor="let seg of segments()">
           <path *ngIf="seg.length > 1" [attr.d]="area(seg)" fill="url(#trendFill)" />
-          <path [attr.d]="line(seg)" fill="none" stroke="#e8b84b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          <path [attr.d]="line(seg)" fill="none" style="stroke: rgb(var(--c-accent-light))" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
         </ng-container>
         <!-- x labels + points -->
         <g *ngFor="let p of points; let i = index">
-          <text *ngIf="showLabel(i)" [attr.x]="x(i)" [attr.y]="H - 8" text-anchor="middle" font-size="11" fill="#94a3b8">{{ p.label }}</text>
+          <text *ngIf="showLabel(i)" [attr.x]="x(i)" [attr.y]="H - 8" text-anchor="middle" font-size="12" fill="#94a3b8">{{ p.label }}</text>
           <ng-container *ngIf="p.value !== null; else missing">
-            <circle [attr.cx]="x(i)" [attr.cy]="y(p.value!)" r="4.5" fill="#e8b84b" stroke="#102238" stroke-width="2"
+            <circle [attr.cx]="x(i)" [attr.cy]="y(p.value!)" r="4.5" style="fill: rgb(var(--c-accent-light)); stroke: rgb(var(--c-surface))" stroke-width="2"
                     tabindex="0" (mouseenter)="hover.set(i)" (mouseleave)="hover.set(null)" (focus)="hover.set(i)" (blur)="hover.set(null)">
-              <title>{{ p.label }}: {{ p.value }}{{ p.detail ? ' — ' + p.detail : '' }}</title>
+              <title>{{ p.label }}: {{ p.value }}{{ suffix }}{{ p.detail ? ' — ' + p.detail : '' }}</title>
             </circle>
           </ng-container>
           <ng-template #missing>
@@ -41,12 +41,12 @@ export interface TrendPoint { label: string; value: number | null; detail?: stri
         </g>
         <!-- value badge: hovered point, otherwise the latest recorded one -->
         <g *ngIf="badge() as b" [attr.transform]="'translate(' + b.x + ',' + (b.y - 14) + ')'" pointer-events="none">
-          <rect x="-16" y="-17" width="32" height="20" rx="5" fill="#e8b84b" />
-          <text x="0" y="-3" text-anchor="middle" font-size="12" font-weight="700" fill="#071321">{{ b.v }}</text>
+          <rect [attr.x]="-(b.label.length * 3.6 + 9)" y="-17" [attr.width]="b.label.length * 7.2 + 18" height="20" rx="5" style="fill: rgb(var(--c-accent-light))" />
+          <text x="0" y="-3" text-anchor="middle" font-size="12" font-weight="700" fill="#071321">{{ b.label }}</text>
         </g>
       </svg>
       <p *ngIf="!hasData()" class="absolute inset-0 flex items-center justify-center text-sm text-brand-muted pointer-events-none">No attendance recorded for this period yet.</p>
-      <ul class="sr-only"><li *ngFor="let p of points">{{ p.label }}: {{ p.value === null ? 'no records' : p.value }}</li></ul>
+      <ul class="sr-only"><li *ngFor="let p of points">{{ p.label }}: {{ p.value === null ? 'no records' : p.value + suffix }}</li></ul>
     </div>
   `
 })
@@ -54,11 +54,16 @@ export class AttendanceTrendChartComponent {
   @Input() set data(v: TrendPoint[]) { this.points = v || []; this.pts.set(this.points); }
   points: TrendPoint[] = [];
   private pts = signal<TrendPoint[]>([]);
+  @Input() suffix = '';
+  /** e.g. 100 for percentages; otherwise the axis fits the data. */
+  @Input() set fixedMax(v: number | null) { this.fixed.set(v); }
+  private fixed = signal<number | null>(null);
   hover = signal<number | null>(null);
 
-  readonly W = 640; readonly H = 230; readonly L = 36; readonly R = 12; readonly T = 26; readonly B = 28;
+  readonly W = 480; readonly H = 250; readonly L = 36; readonly R = 12; readonly T = 26; readonly B = 28;
 
   yMax = computed(() => {
+    if (this.fixed()) return this.fixed()!;
     const max = Math.max(0, ...this.pts().map((p) => p.value ?? 0));
     if (max <= 5) return 5;
     const step = max <= 20 ? 5 : max <= 50 ? 10 : max <= 200 ? 25 : 100;
@@ -93,7 +98,8 @@ export class AttendanceTrendChartComponent {
     let i = this.hover();
     if (i === null) { for (let k = pts.length - 1; k >= 0; k--) if (pts[k].value !== null) { i = k; break; } }
     if (i === null || pts[i]?.value == null) return null;
-    return { x: Math.min(Math.max(this.x(i), this.L + 16), this.W - this.R - 16), y: this.y(pts[i].value!), v: pts[i].value };
+    const v = pts[i].value as number; const label = `${v}${this.suffix}`;
+    return { x: Math.min(Math.max(this.x(i), this.L + 22), this.W - this.R - 22), y: this.y(v), v, label };
   });
 
   get ariaLabel(): string {

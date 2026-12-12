@@ -68,11 +68,19 @@ exports.getWeeklyOverview = async (req, res, next) => {
     const totalMembers = await Member.countDocuments(memberFilter);
     const memberIds = totalMembers ? (await Member.find(memberFilter, '_id')).map(m => m._id) : [];
 
+    // Optional ?from=YYYY-MM-DD&to=YYYY-MM-DD shows that window instead of the last N service dates.
+    const iso = /^\d{4}-\d{2}-\d{2}$/;
+    const range = {};
+    if (iso.test(req.query.from || '')) range.$gte = req.query.from;
+    if (iso.test(req.query.to || '')) range.$lte = req.query.to;
+    const match = { member: { $in: memberIds }, status: { $in: ['present', 'late'] } };
+    if (Object.keys(range).length) match.date = range;
+
     const rows = await MemberAttendance.aggregate([
-      { $match: { member: { $in: memberIds }, status: { $in: ['present', 'late'] } } },
+      { $match: match },
       { $group: { _id: '$date', present: { $sum: 1 } } },
       { $sort: { _id: -1 } },
-      { $limit: weeks }
+      { $limit: Object.keys(range).length ? 400 : weeks }
     ]);
 
     res.json({ success: true, data: rows.reverse().map(r => ({ date: r._id, present: r.present, rate: totalMembers ? Math.round((r.present / totalMembers) * 100) : 0 })) });

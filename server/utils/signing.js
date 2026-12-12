@@ -30,4 +30,9 @@ const cellgroupImageSignature = (cellgroupId, kind) => sign('cgimg', `${cellgrou
 const verifyCellgroupImageSignature = (cellgroupId, kind, sig) => safeEqual(sig || '', cellgroupImageSignature(cellgroupId, kind));
 const cellgroupImageUrl = (cellgroupId, kind, version) => `/api/cellgroups/${cellgroupId}/image/${kind}?v=${version}&s=${cellgroupImageSignature(cellgroupId, kind)}`;
 
-module.exports = { cellgroupImageSignature, verifyCellgroupImageSignature, cellgroupImageUrl, memberQrToken, verifyMemberQrToken, photoSignature, verifyPhotoSignature, photoUrl };
+// Department logos / backgrounds / hero banners (same signed-link idea as cellgroup images).
+const departmentImageSignature = (departmentId, kind) => sign('deptimg', `${departmentId}:${kind}`, 16);
+const verifyDepartmentImageSignature = (departmentId, kind, sig) => safeEqual(sig || '', departmentImageSignature(departmentId, kind));
+const departmentImageUrl = (departmentId, kind, version) => `/api/departments/${departmentId}/image/${kind}?v=${version}&s=${departmentImageSignature(departmentId, kind)}`;
+
+module.exports = { departmentImageSignature, verifyDepartmentImageSignature, departmentImageUrl, cellgroupImageSignature, verifyCellgroupImageSignature, cellgroupImageUrl, memberQrToken, verifyMemberQrToken, photoSignature, verifyPhotoSignature, photoUrl };
